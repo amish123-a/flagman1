@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Флагман: Мониторинг остатков</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary-blue: #0066cc;
+            --primary-hover: #0052a3;
+            --border-color: #e2e8f0;
+        }
+        body { background-color: var(--bg-color); font-family: 'Inter', sans-serif; color: var(--text-main); }
+        
+        .navbar { background-color: var(--card-bg); border-bottom: 1px solid var(--border-color); padding: 1rem 0; margin-bottom: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .navbar-brand { font-weight: 700; color: var(--primary-blue) !important; font-size: 1.4rem; display: flex; align-items: center; gap: 10px; }
+        
+        .card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); overflow: hidden; }
+        
+        .product-card { text-align: left; padding: 1.2rem; border: 1px solid var(--border-color); border-radius: 10px; background: #fff; transition: all 0.2s; height: 100%; display: flex; flex-direction: column; }
+        .product-card:hover { border-color: var(--primary-blue); box-shadow: 0 4px 12px rgba(0, 102, 204, 0.1); }
+        .product-icon { font-size: 2rem; color: var(--primary-blue); margin-bottom: 0.5rem; opacity: 0.8; }
+        .product-title { font-weight: 600; font-size: 1.1rem; margin-bottom: 0.25rem; }
+        .product-category { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 1rem; }
+        
+        .nav-tabs { border-bottom: 1px solid var(--border-color); margin-bottom: 2rem; gap: 1rem; }
+        .nav-tabs .nav-link { color: var(--text-muted); border: none; font-weight: 500; padding: 0.8rem 1rem; border-bottom: 2px solid transparent; transition: all 0.2s; }
+        .nav-tabs .nav-link:hover { color: var(--primary-blue); }
+        .nav-tabs .nav-link.active { color: var(--primary-blue); border-bottom: 2px solid var(--primary-blue); background: transparent; }
+        
+        .btn { border-radius: 8px; font-weight: 500; padding: 0.5rem 1.2rem; }
+        .btn-primary { background-color: var(--primary-blue); border-color: var(--primary-blue); color: white; }
+        .btn-primary:hover { background-color: var(--primary-hover); border-color: var(--primary-hover); }
+        
+        .table { margin-bottom: 0; color: var(--text-main); }
+        .table th { background-color: #f8fafc; color: var(--text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; padding: 1rem; border-bottom: 2px solid var(--border-color); }
+        .table td { padding: 1rem; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+        
+        .form-control, .form-select { border: 1px solid #cbd5e1; border-radius: 8px; padding: 0.6rem 1rem; }
+        .form-control:focus, .form-select:focus { border-color: var(--primary-blue); box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1); }
+        
+        .badge-success { background-color: #dcfce7; color: #166534; font-weight: 600; padding: 6px 10px; border-radius: 6px; }
+        .badge-danger { background-color: #fee2e2; color: #991b1b; font-weight: 600; padding: 6px 10px; border-radius: 6px; }
+
+        .custom-alert {
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            border: 1px solid transparent;
+        }
+        .custom-alert-danger { background-color: #fff5f5; border-color: #feb2b2; color: #c53030; }
+        .custom-alert-warning { background-color: #fffaf0; border-color: #fbd38d; color: #9c4221; }
+        .custom-alert h6 { margin: 0; font-weight: 700; font-size: 1.1rem; }
+        .custom-alert p { margin: 0; font-size: 0.9rem; opacity: 0.8; }
+        
+        .badge-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+            max-height: 100px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        .dish-badge {
+            background: #fff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .custom-alert-danger .dish-badge { border: 1px solid #feb2b2; color: #c53030; }
+        .custom-alert-warning .dish-badge { border: 1px solid #fbd38d; color: #b78103; }
+
+        .ingredients-preview {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .ingredient-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            padding: 6px 0;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+        .ingredient-item:last-child { border-bottom: none; }
+        .ingredient-item.enough { color: #166534; }
+        .ingredient-item.not-enough { color: #991b1b; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="container">
+        <a class="navbar-brand" href="#">
+            <i class="bi bi-layers-fill"></i> ФЛАГМАН <span class="fw-normal fs-6 ms-2 text-muted">Мониторинг остатков</span>
+        </a>
+        <div class="ms-auto d-flex gap-2">
+            <button class="btn btn-outline-secondary btn-sm" onclick="generateData()">
+                <i class="bi bi-stars"></i> Сгенерировать демо-данные
+            </button>
+        </div>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <!-- Блок стоп-листа блюд -->
+    <div id="stopDishesBlock" class="custom-alert custom-alert-danger shadow-sm" style="display: none;">
+        <i class="bi bi-exclamation-octagon fs-3"></i>
+        <div class="w-100">
+            <h6>Стоп-лист блюд</h6>
+            <p>В данный момент невозможно приготовить (нехватка ингредиентов):</p>
+            <div id="stopDishesList" class="badge-list"></div>
+        </div>
+    </div>
+
+    <!-- Блок рекомендаций -->
+    <div id="recommendationsBlock" class="custom-alert custom-alert-warning shadow-sm" style="display: none;">
+        <i class="bi bi-fire fs-3"></i>
+        <div class="w-100">
+            <h6>Горячие предложения</h6>
+            <p>Срок годности ингредиентов подходит к концу. Рекомендуем продать:</p>
+            <div id="recommendationsList" class="badge-list"></div>
+        </div>
+    </div>
+
+    <!-- Вкладки -->
+    <ul class="nav nav-tabs" id="myTab" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#stock"><i class="bi bi-box-seam"></i> Склад</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#menu"><i class="bi bi-journal-text"></i> Меню (Рецепты)</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#delivery"><i class="bi bi-truck"></i> Приемка</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#order"><i class="bi bi-cart3"></i> Заказы</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#history"><i class="bi bi-clock-history"></i> История операций</button></li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- Склад -->
+        <div class="tab-pane fade show active" id="stock">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="m-0 fw-bold">Состояние склада</h5>
+                <button class="btn btn-primary btn-sm" onclick="loadStock()"><i class="bi bi-arrow-clockwise"></i> Обновить</button>
+            </div>
+            <div class="row g-4" id="stockContainer"></div>
+        </div>
+
+        <!-- Меню (Рецепты) -->
+        <div class="tab-pane fade" id="menu">
+            <div class="card p-4" style="max-width: 800px; margin: 0 auto;">
+                <h5 class="mb-4 fw-bold"><i class="bi bi-journal-text text-primary"></i> Управление меню</h5>
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-muted text-uppercase">Название блюда</label>
+                    <input type="text" id="newDishName" class="form-control" placeholder="Например, Бургер Классик">
+                </div>
+                <label class="form-label fw-bold small text-muted text-uppercase">Ингредиенты (на 1 порцию)</label>
+                <div id="ingredientsContainer"></div>
+                <button class="btn btn-outline-secondary btn-sm mb-4 mt-2" onclick="addIngredientRow()"><i class="bi bi-plus-lg"></i> Добавить ингредиент</button>
+                <button class="btn btn-primary w-100" onclick="saveDish()"><i class="bi bi-check-all"></i> Сохранить блюдо</button>
+                <div id="dishResult" class="mt-4 text-center fw-bold fs-5"></div>
+            </div>
+        </div>
+
+        <!-- Приемка -->
+        <div class="tab-pane fade" id="delivery">
+            <div class="card p-4" style="max-width: 600px; margin: 0 auto;">
+                <h5 class="mb-4 fw-bold"><i class="bi bi-box-arrow-in-down text-primary"></i> Новая поставка</h5>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-muted text-uppercase">Номер поставки</label>
+                    <input type="text" id="deliveryNumber" class="form-control" placeholder="Например, DOC-1024">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-muted text-uppercase">Продукт</label>
+                    <select id="deliveryProduct" class="form-select"></select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-muted text-uppercase">Количество (кг/шт)</label>
+                    <input type="number" id="deliveryQty" class="form-control" step="0.1" placeholder="Введите число">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-muted text-uppercase">Срок годности</label>
+                    <input type="date" id="deliveryDate" class="form-control">
+                </div>
+                <button class="btn btn-primary w-100" onclick="sendDelivery()"><i class="bi bi-check2-circle"></i> Принять поставку</button>
+            </div>
+        </div>
+
+        <!-- Заказы -->
+        <div class="tab-pane fade" id="order">
+            <div class="card p-4" style="max-width: 600px; margin: 0 auto;">
+                <h5 class="mb-4 fw-bold"><i class="bi bi-cart3 text-primary"></i> Оформить заказ</h5>
+                
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-muted text-uppercase">Блюдо</label>
+                    <select id="orderDish" class="form-select" onchange="showIngredients()"></select>
+                </div>
+                
+                <div id="ingredientsPreview" class="ingredients-preview" style="display: none;">
+                    <h6 class="fw-bold mb-2 text-muted small text-uppercase">Состав (на 1 порцию):</h6>
+                    <div id="ingredientsList"></div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-muted text-uppercase">Количество порций</label>
+                    <input type="number" id="orderPortions" class="form-control" value="1" min="1">
+                </div>
+                <button class="btn btn-primary w-100" onclick="sendOrder()"><i class="bi bi-lightning-charge"></i> Заказать</button>
+                <div id="orderResult" class="mt-4 text-center fw-bold fs-5"></div>
+            </div>
+        </div>
+
+        <!-- История -->
+        <div class="tab-pane fade" id="history">
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card p-4 h-100">
+                        <h6 class="mb-3 fw-bold text-muted text-uppercase"><i class="bi bi-box-arrow-in-down text-success"></i> Приход (Поставки)</h6>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Номер</th>
+                                    <th>Дата</th>
+                                    <th>Что привезли</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="card p-4 h-100">
+                        <h6 class="mb-3 fw-bold text-muted text-uppercase"><i class="bi bi-cart-dash text-danger"></i> Расход (Заказы)</h6>
+                        <table class="table table-sm"><thead><tr><th>Блюдо</th><th>Порций</th><th>Дата</th></tr></thead><tbody id="ordersHistoryTable"></tbody></table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const API_URL = 'http://localhost:8087/api';
+    let globalProducts = [];
+    let globalDishes = [];
+
+    window.onload = () => {
+        loadStock();
+        loadDropdowns();
+        loadRecommendations();
+        loadHistory();
+        loadOrdersHistory();
+        loadStopDishes();
+    };
+
+    async function loadStock() {
+        try {
+            const res = await fetch(`${API_URL}/stock`);
+            const data = await res.json();
+            let html = '';
+            data.forEach(item => {
+                let statusBadge = item.totalQuantity <= 0 
+                    ? '<span class="badge badge-danger w-100">Нет в наличии</span>' 
+                    : `<span class="badge badge-success w-100">Остаток: ${item.totalQuantity} кг</span>`;
+                
+                let expDate = item.batches.length > 0 ? item.batches[0].expiration : "Нет партий";
+                let isExpiring = item.batches.length > 0 && (new Date(expDate) - new Date() < 3 * 24 * 60 * 60 * 1000);
+
+                html += `
+                <div class="col-md-4 col-lg-3">
+                    <div class="product-card">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <i class="bi bi-box-seam product-icon"></i>
+                            <span class="product-category">${item.category}</span>
+                        </div>
+                        <div class="product-title">${item.productName}</div>
+                        <div class="mt-auto">
+                            <div class="small mb-3 ${isExpiring ? 'text-danger fw-bold' : 'text-muted'}">
+                                <i class="bi bi-calendar-event"></i> Годен до: ${expDate}
+                            </div>
+                            ${statusBadge}
+                        </div>
+                    </div>
+                </div>`;
+            });
+            document.getElementById('stockContainer').innerHTML = html;
+        } catch(e) { console.error(e); }
+    }
+
+    async function loadHistory() {
+        try {
+            const res = await fetch(`${API_URL}/deliveries`);
+            const data = await res.json();
+            let html = '';
+            data.forEach(d => { 
+                html += `<tr>
+                    <td class="fw-bold">${d.number}</td>
+                    <td>${d.date}</td>
+                    <td class="text-muted small">${d.items}</td>
+                </tr>`; 
+            });
+            document.getElementById('historyTable').innerHTML = html;
+        } catch(e) { console.error(e); }
+    }
+
+    async function loadOrdersHistory() {
+        try {
+            const res = await fetch(`${API_URL}/orders-history`);
+            const data = await res.json();
+            let html = '';
+            data.forEach(o => { html += `<tr><td class="fw-bold">${o.dishName}</td><td>${o.portions}</td><td class="text-muted">${o.date}</td></tr>`; });
+            document.getElementById('ordersHistoryTable').innerHTML = html;
+        } catch(e) { console.error(e); }
+    }
+
+    async function loadDropdowns() {
+        try {
+            const prodRes = await fetch(`${API_URL}/products`);
+            globalProducts = await prodRes.json();
+            document.getElementById('deliveryProduct').innerHTML = globalProducts.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+
+            const dishRes = await fetch(`${API_URL}/dishes`);
+            globalDishes = await dishRes.json();
+            document.getElementById('orderDish').innerHTML = globalDishes.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+            
+            document.getElementById('ingredientsContainer').innerHTML = '';
+            addIngredientRow(); 
+            
+            showIngredients();
+        } catch(e) { console.error(e); }
+    }
+
+    function showIngredients() {
+        const dishId = document.getElementById('orderDish').value;
+        const dish = globalDishes.find(d => d.id == dishId);
+        const preview = document.getElementById('ingredientsPreview');
+        const list = document.getElementById('ingredientsList');
+        
+        if (dish && dish.ingredients && dish.ingredients.length > 0) {
+            preview.style.display = 'block';
+            list.innerHTML = dish.ingredients.map(ing => {
+                const className = ing.enough ? 'enough' : 'not-enough';
+                const icon = ing.enough ? '<i class="bi bi-check-circle-fill"></i>' : '<i class="bi bi-x-circle-fill"></i>';
+                return `<div class="ingredient-item ${className}">
+                    <span>${icon} ${ing.productName}</span>
+                    <span>${ing.amount} кг</span>
+                </div>`;
+            }).join('');
+        } else {
+            preview.style.display = 'none';
+        }
+    }
+
+    function addIngredientRow() {
+        const container = document.getElementById('ingredientsContainer');
+        const row = document.createElement('div');
+        row.className = 'ingredient-row d-flex gap-2 mb-2';
+        let optionsHtml = globalProducts.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+        row.innerHTML = `
+            <select class="form-select ingredient-select" style="flex: 2;">${optionsHtml}</select>
+            <input type="number" class="form-control ingredient-amount" placeholder="Кол-во" style="flex: 1;" step="0.1">
+            <button class="btn btn-outline-danger" onclick="this.parentElement.remove()"><i class="bi bi-trash"></i></button>
+        `;
+        container.appendChild(row);
+    }
+
+    async function saveDish() {
+        const name = document.getElementById('newDishName').value.trim();
+        const resultDiv = document.getElementById('dishResult');
+        if (!name) { alert("Введите название блюда"); return; }
+
+        const rows = document.querySelectorAll('.ingredient-row');
+        let ingredientsString = ""; 
+        rows.forEach(row => {
+            const prodId = row.querySelector('.ingredient-select').value;
+            const amount = row.querySelector('.ingredient-amount').value;
+            if (amount && amount > 0) {
+                if (ingredientsString !== "") ingredientsString += ",";
+                ingredientsString += `${prodId}:${amount}`;
+            }
+        });
+
+        if (ingredientsString === "") { alert("Добавьте ингредиент"); return; }
+
+        const response = await fetch(`${API_URL}/add-dish`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: name, ingredients: ingredientsString })
+        });
+        const result = await response.json();
+
+        if (result.error) {
+            resultDiv.className = "mt-3 text-center fw-bold text-danger";
+            resultDiv.innerText = result.error;
+        } else {
+            resultDiv.className = "mt-3 text-center fw-bold text-success";
+            resultDiv.innerText = "Блюдо успешно добавлено!";
+            document.getElementById('newDishName').value = '';
+            document.getElementById('ingredientsContainer').innerHTML = '';
+            addIngredientRow();
+            loadDropdowns();
+            loadStopDishes();
+        }
+    }
+
+    async function sendDelivery() {
+        const deliveryNumber = document.getElementById('deliveryNumber').value.trim();
+        const productId = document.getElementById('deliveryProduct').value;
+        const quantity = document.getElementById('deliveryQty').value;
+        const expirationDate = document.getElementById('deliveryDate').value;
+        
+        if (!deliveryNumber || !quantity || !expirationDate) { 
+            alert("Заполните все поля (включая номер поставки)!"); 
+            return; 
+        }
+
+        const response = await fetch(`${API_URL}/delivery`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ deliveryNumber, productId, quantity, expirationDate })
+        });
+        const result = await response.json();
+        if(result.error) alert("Ошибка: " + result.error);
+        else {
+            alert("Поставка принята!");
+            document.getElementById('deliveryNumber').value = '';
+            document.getElementById('deliveryQty').value = '';
+            loadStock(); 
+            loadRecommendations();
+            loadHistory();
+            loadStopDishes();
+            loadDropdowns();
+        }
+    }
+
+    async function sendOrder() {
+        const dishId = document.getElementById('orderDish').value;
+        const portions = document.getElementById('orderPortions').value;
+        const response = await fetch(`${API_URL}/order`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ dishId, portions })
+        });
+        const result = await response.json();
+        const resultDiv = document.getElementById('orderResult');
+        
+        if (result.error) {
+            resultDiv.className = "mt-4 text-center fw-bold text-danger";
+            resultDiv.innerHTML = `<i class="bi bi-x-circle"></i> ${result.error}`;
+        } else {
+            resultDiv.className = "mt-4 text-center fw-bold text-success";
+            resultDiv.innerHTML = `<i class="bi bi-check-circle"></i> ${result.success}`;
+            loadStock(); 
+            loadRecommendations();
+            loadStopDishes();
+            loadOrdersHistory();
+            loadDropdowns(); 
+        }
+    }
+
+    async function loadRecommendations() {
+        const res = await fetch(`${API_URL}/recommendations`);
+        const data = await res.json();
+        const block = document.getElementById('recommendationsBlock');
+        
+        if (data && data.length > 0) {
+            block.style.display = 'flex';
+            document.getElementById('recommendationsList').innerHTML = data.map(d => `<span class="dish-badge">${d}</span>`).join('');
+        } else { 
+            block.style.display = 'none'; 
+        }
+    }
+
+    async function loadStopDishes() {
+        try {
+            const res = await fetch(`${API_URL}/stop-dishes`);
+            const data = await res.json();
+            const block = document.getElementById('stopDishesBlock');
+            
+            if (data && data.length > 0) {
+                block.style.display = 'flex';
+                document.getElementById('stopDishesList').innerHTML = data.map(d => `<span class="dish-badge">${d}</span>`).join('');
+            } else {
+                block.style.display = 'none';
+            }
+        } catch(e) { console.error(e); }
+    }
+
+    async function generateData() {
+        await fetch(`${API_URL}/generate`);
+        alert("Сгенерированы случайные поставки!");
+        loadStock(); 
+        loadRecommendations();
+        loadHistory();
+        loadStopDishes();
+        loadDropdowns();
+    }
+</script>
+</body>
+</html>
